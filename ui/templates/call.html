@@ -1,0 +1,39 @@
+{{define "content"}}
+{{$v := .D.Call}}{{$k := .D.Call.Call}}
+<div class="page-head"><h1>{{$v.Type.Name}} at {{$v.Place.Station.Code}}</h1>
+<div class="actions">{{badge $v.BadgeKind $v.SignalText}}
+{{if can $ "operator"}}<a class="button ghost" href="/stations/{{$k.StationID}}/panel">Station panel</a>
+{{if eq $k.State "acknowledged"}}<a class="button" href="/calls/{{$k.ID}}/resolve">Resolve</a>{{end}}{{end}}
+{{if and (eq $k.State "resolved") (can $ "supervisor")}}<a class="button ghost" href="/calls/{{$k.ID}}/cause">Correct root cause</a>{{end}}
+</div></div>
+<div class="grid two">
+<div class="card"><h2>Times</h2><dl class="facts">
+<dt>Station</dt><dd>{{$v.Place.Station.Name}}, {{$v.Place.Area.Name}} / {{$v.Place.Line.Name}}</dd>
+<dt>Raised</dt><dd>{{datetime $k.RaisedAt}} by {{$k.RaisedBy}}</dd>
+<dt>Acknowledged</dt><dd>{{if $k.AckAt.IsZero}}Not yet. Target {{$k.AckMinutes}} min, due {{clock $k.AckDue}}{{else}}{{datetime $k.AckAt}} by {{$k.AckBy}}, after {{dur $k.AckTime}} (target {{$k.AckMinutes}} min){{if $v.AckLate}} {{badge "bad" "late"}}{{end}}{{end}}</dd>
+<dt>Resolved</dt><dd>{{if $k.ResolvedAt.IsZero}}Not resolved. Target {{$k.ResolveMinutes}} min, due {{datetime $k.ResolveDue}}{{else}}{{datetime $k.ResolvedAt}} by {{$k.ResolvedBy}}, after {{dur $k.ResolveTime}} (target {{$k.ResolveMinutes}} min){{if $v.ResolveLate}} {{badge "bad" "late"}}{{end}}{{end}}</dd>
+{{if $k.CancelledBy}}<dt>Cancelled</dt><dd>{{datetime $k.CancelledAt}} by {{$k.CancelledBy}}: {{$k.CancelReason}}</dd>{{end}}
+{{if $k.Open}}<dt>Open for</dt><dd>{{dur $v.Elapsed}}</dd>{{end}}
+</dl></div>
+<div class="card"><h2>What happened</h2><dl class="facts">
+<dt>Note</dt><dd class="lines">{{if $k.Note}}{{$k.Note}}{{else}}–{{end}}</dd>
+<dt>Root cause</dt><dd>{{if $v.Cause}}{{$v.Cause}}{{else}}–{{end}}</dd>
+<dt>Details</dt><dd class="lines">{{if $k.RootCause}}{{$k.RootCause}}{{else}}–{{end}}</dd>
+<dt>Action taken</dt><dd class="lines">{{if $k.Action}}{{$k.Action}}{{else}}–{{end}}</dd>
+</dl></div>
+</div>
+{{if and $k.Open (can $ "operator")}}
+<div class="grid two">
+{{if eq $k.State "waiting"}}<div class="card"><h2>Acknowledge</h2><form method="post" action="/calls/{{$k.ID}}/acknowledge">{{csrf $}}
+{{input .D.F "by" "Your name (optional, otherwise the signed-in user)" "text" "maxlength=60"}}<button type="submit">I am on it</button></form></div>{{end}}
+<div class="card"><h2>Note</h2><form method="post" action="/calls/{{$k.ID}}/note">{{csrf $}}{{textarea .D.F "note" "What is wrong?" "maxlength=500"}}<button type="submit">Save note</button></form></div>
+<div class="card"><h2>Cancel</h2><form method="post" action="/calls/{{$k.ID}}/cancel" data-confirm="Cancel this call? It will not count in response times.">{{csrf $}}{{input .D.F "reason" "Reason" "text" "required" "maxlength=200"}}<button class="danger" type="submit">Cancel call</button></form></div>
+</div>{{end}}
+<h2>Escalations</h2>
+{{if $v.Escalations}}<div class="table-wrap"><table><thead><tr><th>Level</th><th>Notify</th><th>Due</th><th>Recorded</th></tr></thead>
+<tbody>{{range $v.Escalations}}<tr><td>{{.Number}}</td><td>{{.Notify}}</td><td>{{datetime .DueAt}}</td><td>{{datetime .CreatedAt}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">This call was not escalated.</p>{{end}}
+<h2>History</h2>
+<div class="table-wrap"><table><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Detail</th></tr></thead>
+<tbody>{{range $v.History}}<tr><td>{{datetime .CreatedAt}}</td><td>{{.Actor}}</td><td>{{.Action}}</td><td>{{.Detail}}</td></tr>{{end}}</tbody></table></div>
+{{end}}

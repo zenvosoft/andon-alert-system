@@ -1,0 +1,6 @@
+{{define "content"}}
+<div class="page-head"><h1>Station panels</h1></div>
+<p>Open the panel of your station and leave it on the tablet there.</p>
+{{if .D}}<div class="tiles">{{range .D}}<a class="tile pick" href="/stations/{{.Station.ID}}/panel"><span class="tile-code">{{.Station.Code}}</span><span class="tile-name">{{.Station.Name}}</span><small>{{.Area.Name}} / {{.Line.Name}}</small></a>{{end}}</div>
+{{else}}<p class="card empty">There are no active stations yet. A team leader can add them under Plant layout.</p>{{end}}
+{{end}}

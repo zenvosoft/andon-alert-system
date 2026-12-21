@@ -1,0 +1,10 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/config/causes">Back</a></div>
+<div class="card narrow left">{{formerror .D.F}}
+<form method="post">{{csrf $}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+{{input .D.F "name" "Name" "text" "required" "maxlength=80"}}
+{{choose .D.F "type" "Call type (leave empty for every type)" .D.Options}}
+{{checkbox .D.F "active" "In use"}}
+<button type="submit">Save</button></form></div>
+
+{{end}}

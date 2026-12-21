@@ -1,0 +1,12 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/config/shifts">Back</a></div>
+<div class="card narrow left">{{formerror .D.F}}
+<form method="post">{{csrf $}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+{{input .D.F "name" "Name" "text" "required" "maxlength=40"}}
+{{input .D.F "start" "Start" "time" "required"}}
+{{input .D.F "end" "End" "time" "required"}}
+<p class="hint">An end before the start means the shift runs past midnight. Equal times mean 24 hours.</p>
+{{checkbox .D.F "active" "In use"}}
+<button type="submit">Save</button></form></div>
+
+{{end}}

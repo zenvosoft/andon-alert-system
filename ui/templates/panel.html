@@ -1,0 +1,28 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.D.Place.Station.Code}} {{.D.Place.Station.Name}}</h1><a href="/panels">Other station</a></div>
+<p class="hint">{{.D.Place.Area.Name}} / {{.D.Place.Line.Name}}</p>
+{{if not .D.Place.Station.Active}}<p class="flash error">This station is retired and cannot call for help.</p>{{end}}
+<div id="panel" class="panel" data-refresh="10">
+{{range .D.Buttons}}
+{{if .Open}}
+<div class="panel-call {{.View.Signal}}">
+<h2>{{.Type.Name}}</h2>
+<p class="panel-state">{{.View.SignalText}}</p>
+<p class="panel-time">{{dur .View.Elapsed}}</p>
+{{if eq .View.Call.State "waiting"}}
+<form method="post" action="/calls/{{.View.Call.ID}}/acknowledge">{{csrf $}}<input type="hidden" name="from" value="panel">
+<label>Your name (optional)<input name="by" maxlength="60" autocomplete="off"></label>
+<button class="big" type="submit">I am here</button></form>
+{{else}}
+<p>{{.View.Call.AckBy}} is on it</p>
+<a class="button big-link" href="/calls/{{.View.Call.ID}}/resolve">Problem solved</a>
+{{end}}
+<p><a href="/calls/{{.View.Call.ID}}">Add a note or cancel</a></p>
+</div>
+{{else}}
+<form class="panel-raise" method="post" action="/stations/{{$.D.Place.Station.ID}}/raise">{{csrf $}}<input type="hidden" name="type" value="{{.Type.ID}}">
+<button class="call-button tone-{{.Type.Tone}}" type="submit"{{if not $.D.Place.Station.Active}} disabled{{end}}>{{.Type.Name}}</button></form>
+{{end}}
+{{else}}<p class="card empty">There are no call types yet. A team leader can add them under Call types.</p>{{end}}
+</div>
+{{end}}

@@ -1,0 +1,25 @@
+{{define "content"}}
+<div class="page-head"><h1>Response report</h1><div class="actions"><button class="ghost" type="button" data-print>Print</button></div></div>
+{{formerror .D.F}}
+<form class="filters" method="get" action="/reports">
+{{template "callfilters" .D}}
+<button type="submit">Show</button><button class="ghost" type="submit" formaction="/reports.csv">Export CSV</button></form>
+{{with .D.Report.Total}}<div class="stats">
+<div class="stat"><strong>{{.Calls}}</strong><span>Calls</span></div>
+<div class="stat"><strong>{{if .Acked}}{{dur .AvgAck}}{{else}}–{{end}}</strong><span>Average response</span></div>
+<div class="stat"><strong>{{if .AckJudged}}{{pct .AckOnTimePct}}{{else}}–{{end}}</strong><span>Responses on time</span></div>
+<div class="stat"><strong>{{if .Resolved}}{{dur .AvgResolve}}{{else}}–{{end}}</strong><span>Average time to resolve</span></div>
+<div class="stat"><strong>{{.Escalated}}</strong><span>Escalated</span></div>
+<div class="stat"><strong>{{.Cancelled}}</strong><span>Cancelled</span></div>
+</div>{{end}}
+<h2>By call type</h2>{{template "groups" .D.Report.ByType}}
+<h2>By station</h2>{{template "groups" .D.Report.ByStation}}
+<h2>By shift</h2>{{template "groups" .D.Report.ByShift}}
+<div class="grid two">
+<div class="card"><h2>Root causes of resolved calls</h2>{{bars .D.Causes}}</div>
+<div class="card"><h2>Calls by hour of the day</h2>{{bars .D.Hours}}</div>
+</div>
+<div class="card hint"><h2>How this is calculated</h2>
+<p>A call belongs to the date, hour and shift in which it was raised. Response = acknowledged minus raised. Resolve = resolved minus raised. Averages divide the summed time by the calls that reached that step.</p>
+<p>On time = steps done within target, out of the steps done plus the steps still missing past their target. The target is the one that applied when the call was raised. Cancelled calls are counted only in their own column.</p></div>
+{{end}}

@@ -1,0 +1,10 @@
+{{define "groups"}}
+{{if .}}<div class="table-wrap"><table>
+<thead><tr><th>Name</th><th class="num">Calls</th><th class="num">Avg response</th><th class="num">Longest response</th><th class="num">Response on time</th><th class="num">Avg resolve</th><th class="num">Resolve on time</th><th class="num">Escalated</th><th class="num">Cancelled</th></tr></thead>
+<tbody>{{range .}}<tr><td>{{.Label}}</td><td class="num">{{.Calls}}</td>
+<td class="num">{{if .Acked}}{{dur .AvgAck}}{{else}}–{{end}}</td><td class="num">{{if .Acked}}{{dur .MaxAck}}{{else}}–{{end}}</td>
+<td class="num">{{if .AckJudged}}{{pct .AckOnTimePct}}{{else}}–{{end}}</td>
+<td class="num">{{if .Resolved}}{{dur .AvgResolve}}{{else}}–{{end}}</td><td class="num">{{if .ResolveJudged}}{{pct .ResolveOnTimePct}}{{else}}–{{end}}</td>
+<td class="num">{{.Escalated}}</td><td class="num">{{.Cancelled}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">No calls in this period.</p>{{end}}
+{{end}}

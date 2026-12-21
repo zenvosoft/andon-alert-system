@@ -1,0 +1,13 @@
+{{define "content"}}
+<div class="page-head"><h1>Plant layout</h1><div class="actions"><a class="button ghost" href="/config/areas/new">Add area</a><a class="button ghost" href="/config/lines/new">Add line</a><a class="button" href="/config/stations/new">Add station</a></div></div>
+<p class="hint">Add an area, then its lines, then the stations on each line.</p>
+<div class="grid two">
+<div><h2>Areas</h2>{{if .D.Areas}}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Status</th></tr></thead><tbody>{{range .D.Areas}}<tr><td><a href="/config/areas/{{.ID}}">{{.Name}}</a></td><td>{{if .Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Retired"}}{{end}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="card empty">No areas yet.</p>{{end}}</div>
+<div><h2>Lines</h2>{{if .D.Lines}}<div class="table-wrap"><table><thead><tr><th>Area</th><th>Line</th><th>Status</th></tr></thead><tbody>{{range .D.Lines}}<tr><td>{{.Area.Name}}</td><td><a href="/config/lines/{{.Line.ID}}">{{.Line.Name}}</a></td><td>{{if .Line.Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Retired"}}{{end}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="card empty">No lines yet.</p>{{end}}</div>
+</div>
+<h2>Stations</h2>
+{{if .D.Stations}}<div class="table-wrap"><table><thead><tr><th>Code</th><th>Name</th><th>Area</th><th>Line</th><th>Status</th><th></th></tr></thead><tbody>{{range .D.Stations}}<tr>
+<td><a href="/config/stations/{{.Station.ID}}">{{.Station.Code}}</a></td><td>{{.Station.Name}}</td><td>{{.Area.Name}}</td><td>{{.Line.Name}}</td>
+<td>{{if .Station.Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Retired"}}{{end}}</td><td>{{if .Station.Active}}<a href="/stations/{{.Station.ID}}/panel">Panel</a>{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">No stations yet.</p>{{end}}
+{{end}}

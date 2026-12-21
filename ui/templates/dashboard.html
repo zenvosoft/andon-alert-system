@@ -1,0 +1,39 @@
+{{define "content"}}
+<div class="page-head"><h1>Dashboard</h1><div class="actions"><a class="button ghost" href="/board">Open wall board</a>{{if can $ "operator"}}<a class="button" href="/panels">Call for help</a>{{end}}</div></div>
+{{if or .D.NeedsLayout .D.NeedsTypes}}
+<div class="card"><h2>Before the first call</h2>
+<p>The board needs stations to show and call types to press.</p>
+{{if can $ "supervisor"}}<div class="actions">
+{{if .D.NeedsLayout}}<a class="button" href="/config/layout">Add areas, lines and stations</a>{{end}}
+{{if .D.NeedsTypes}}<a class="button" href="/config/types">Add call types</a>{{end}}
+</div>{{else}}<p class="hint">Ask a team leader to set these up.</p>{{end}}</div>
+{{end}}
+<div id="live" data-refresh="10">
+<div class="stats">
+<div class="stat{{if .D.Board.Overdue}} bad{{end}}"><strong>{{.D.Board.Overdue}}</strong><span>Overdue now</span></div>
+<div class="stat{{if .D.Board.Waiting}} warn{{end}}"><strong>{{.D.Board.Waiting}}</strong><span>Waiting, within target</span></div>
+<div class="stat"><strong>{{.D.Board.Working}}</strong><span>Being worked on, within target</span></div>
+<div class="stat"><strong>{{.D.Today.Calls}}</strong><span>Calls raised today</span></div>
+<div class="stat"><strong>{{if .D.Today.Acked}}{{dur .D.Today.AvgAck}}{{else}}–{{end}}</strong><span>Average response today</span></div>
+<div class="stat"><strong>{{if .D.Today.AckJudged}}{{pct .D.Today.AckOnTimePct}}{{else}}–{{end}}</strong><span>Responses on time today</span></div>
+</div>
+<h2>Open calls</h2>
+{{if .D.Open}}<div class="table-wrap"><table>
+<thead><tr><th>Station</th><th>Type</th><th>State</th><th>Open for</th><th>Answered by</th><th>Escalation</th></tr></thead>
+<tbody>{{range .D.Open}}<tr>
+<td><a href="/calls/{{.Call.ID}}">{{.Place.Station.Code}}</a> {{.Place.Station.Name}}<br><small class="hint">{{.Place.Area.Name}} / {{.Place.Line.Name}}</small></td>
+<td>{{.Type.Name}}</td><td>{{badge .BadgeKind .SignalText}}</td><td>{{dur .Elapsed}}</td>
+<td>{{if .Call.AckBy}}{{.Call.AckBy}}{{else}}–{{end}}</td><td>{{if .Call.Escalated}}Level {{.Call.Escalated}}{{else}}–{{end}}</td>
+</tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">No station needs help right now.</p>{{end}}
+<h2>Latest escalations</h2>
+{{if .D.Escalations}}<div class="table-wrap"><table>
+<thead><tr><th>Due</th><th>Station</th><th>Type</th><th>Level</th><th>Notify</th><th>Call now</th></tr></thead>
+<tbody>{{range .D.Escalations}}<tr>
+<td>{{datetime .Escalation.DueAt}}</td><td><a href="/calls/{{.View.Call.ID}}">{{.View.Place.Station.Code}}</a></td><td>{{.View.Type.Name}}</td>
+<td>{{.Escalation.Number}}</td><td>{{.Escalation.Notify}}</td><td>{{badge .View.BadgeKind .View.SignalText}}</td>
+</tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">Nothing has been escalated.</p>{{end}}
+</div>
+<p class="hint">Average response = time from raising to acknowledging, summed over today's acknowledged calls and divided by their number. On time = acknowledged within target, out of all calls that were acknowledged or are waiting past target.</p>
+{{end}}

@@ -1,0 +1,16 @@
+{{define "content"}}
+{{$k := .D.Call.Call}}
+<div class="page-head"><h1>{{if .D.Correct}}Correct root cause{{else}}Resolve call{{end}}</h1><a href="/calls/{{$k.ID}}">Back to the call</a></div>
+<div class="card narrow left wide">
+<p><strong>{{.D.Call.Type.Name}}</strong> at {{.D.Call.Place.Station.Code}} {{.D.Call.Place.Station.Name}}, raised {{datetime $k.RaisedAt}}</p>
+{{if $k.Note}}<p class="lines">{{$k.Note}}</p>{{end}}
+{{formerror .D.F}}
+<form method="post" action="/calls/{{$k.ID}}/{{if .D.Correct}}cause{{else}}resolve{{end}}">{{csrf $}}
+{{if .D.Causes}}{{choose .D.F "cause" "Root cause" .D.Causes "required"}}
+{{textarea .D.F "root_cause" "Details (optional)" "maxlength=500"}}
+{{else}}{{textarea .D.F "root_cause" "Root cause" "required" "maxlength=500"}}{{end}}
+{{textarea .D.F "action" "Action taken" "maxlength=500"}}
+{{if not .D.Correct}}{{input .D.F "by" "Your name (optional, otherwise the signed-in user)" "text" "maxlength=60"}}{{end}}
+<button class="big" type="submit">{{if .D.Correct}}Save correction{{else}}Close the call{{end}}</button></form>
+</div>
+{{end}}

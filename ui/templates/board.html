@@ -1,0 +1,28 @@
+{{define "content"}}
+<div class="page-head"><h1>Wall board</h1>
+<div class="actions">
+<form method="get" class="inline">{{choose .D.F "area" "Area" .D.Areas}}<button class="ghost" type="submit">Show</button></form>
+<button type="button" data-fullscreen="wall">Full screen</button>
+</div></div>
+<div id="wall" class="wall">
+<div id="board" data-refresh="5">
+<div class="wall-top">
+<span class="count overdue">{{.D.Board.Overdue}} overdue</span>
+<span class="count waiting">{{.D.Board.Waiting}} waiting</span>
+<span class="count working">{{.D.Board.Working}} being worked on</span>
+<span class="wall-clock">Updated {{clock .D.Board.At}}</span>
+</div>
+{{range .D.Board.Lines}}
+<section class="wall-line"><h2>{{.Area.Name}} / {{.Line.Name}}</h2>
+<div class="tiles">{{range .Stations}}
+<div class="tile {{.Signal}}">
+<div class="tile-code">{{if $.D.Public}}{{.Place.Station.Code}}{{else}}<a href="/calls?station={{.Place.Station.ID}}">{{.Place.Station.Code}}</a>{{end}}</div>
+<div class="tile-name">{{.Place.Station.Name}}</div>
+{{range .Calls}}<div class="tile-call"><strong>{{.Type.Name}}</strong> <span>{{dur .Elapsed}}</span><br>{{.SignalText}}{{if .Call.Escalated}}, level {{.Call.Escalated}}{{end}}{{if not $.D.Public}}{{if .Call.AckBy}}<br>{{.Call.AckBy}}{{end}}{{end}}</div>
+{{else}}<div class="tile-quiet">Running</div>{{end}}
+</div>{{end}}</div></section>
+{{else}}<p class="card empty">There are no stations to show. A team leader can add them under Plant layout.</p>{{end}}
+</div></div>
+<p class="hint">Amber: waiting within the response target. Blue: someone is on it, within the resolve target. Red: past target. Refreshes every 5 seconds.</p>
+<script src="/assets/board.js" defer></script>
+{{end}}

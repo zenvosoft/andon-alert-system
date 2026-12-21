@@ -1,0 +1,8 @@
+{{define "callfilters"}}
+{{input .F "from" "From" "date"}}
+{{input .F "to" "To" "date"}}
+{{choose .F "area" "Area" .Areas}}
+{{choose .F "line" "Line" .Lines}}
+{{choose .F "station" "Station" .Stations}}
+{{choose .F "type" "Type" .Types}}
+{{end}}

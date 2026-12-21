@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Shifts</h1><a class="button" href="/config/shifts/new">Add shift</a></div>
+<p class="hint">Used to group the response report. Times are local to the server. Active shifts may not overlap.</p>
+{{if .D}}<div class="table-wrap"><table><thead><tr><th>Name</th><th>Hours</th><th>Status</th></tr></thead><tbody>{{range .D}}<tr>
+<td><a href="/config/shifts/{{.ID}}">{{.Name}}</a></td><td>{{.Hours}}</td><td>{{if .Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Retired"}}{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">No shifts yet. Without them every call is reported as outside shifts.</p>{{end}}
+{{end}}

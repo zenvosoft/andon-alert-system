@@ -1,0 +1,7 @@
+{{define "content"}}
+<div class="page-head"><h1>Root causes</h1><a class="button" href="/config/causes/new">Add root cause</a></div>
+<p class="hint">These are offered when a call is closed. While the list is empty for a call type, the cause must be described in words.</p>
+{{if .D}}<div class="table-wrap"><table><thead><tr><th>Cause</th><th>Call type</th><th>Status</th></tr></thead><tbody>{{range .D}}<tr>
+<td><a href="/config/causes/{{.Cause.ID}}">{{.Cause.Name}}</a></td><td>{{.Type}}</td><td>{{if .Cause.Active}}{{badge "good" "Active"}}{{else}}{{badge "muted" "Retired"}}{{end}}</td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">No root causes yet.</p>{{end}}
+{{end}}

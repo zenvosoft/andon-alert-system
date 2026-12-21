@@ -1,0 +1,21 @@
+{{define "content"}}
+<div class="page-head"><h1>Calls</h1></div>
+{{formerror .D.F}}
+<form class="filters" method="get" action="/calls">
+{{template "callfilters" .D}}
+{{choose .D.F "state" "State" .D.States}}
+{{input .D.F "q" "Search" "search"}}
+<button type="submit">Filter</button>
+<button class="ghost" type="submit" formaction="/calls.csv">Export CSV</button>
+</form>
+{{if .D.Calls}}<div class="table-wrap"><table>
+<thead><tr><th>Raised</th><th>Station</th><th>Type</th><th>State</th><th>Response</th><th>Resolve</th><th>Cause</th></tr></thead>
+<tbody>{{range .D.Calls}}<tr>
+<td><a href="/calls/{{.Call.ID}}">{{datetime .Call.RaisedAt}}</a></td>
+<td>{{.Place.Station.Code}}<br><small class="hint">{{.Place.Line.Name}}</small></td><td>{{.Type.Name}}</td><td>{{badge .BadgeKind .SignalText}}</td>
+<td>{{if .Call.AckAt.IsZero}}–{{else}}{{dur .Call.AckTime}}{{if .AckLate}} {{badge "bad" "late"}}{{end}}{{end}}</td>
+<td>{{if .Call.ResolvedAt.IsZero}}–{{else}}{{dur .Call.ResolveTime}}{{if .ResolveLate}} {{badge "bad" "late"}}{{end}}{{end}}</td>
+<td>{{if .Cause}}{{.Cause}}{{else if .Call.RootCause}}{{.Call.RootCause}}{{else if .Call.CancelReason}}{{.Call.CancelReason}}{{else}}–{{end}}</td>
+</tr>{{end}}</tbody></table></div>{{pager .D.Pager}}
+{{else}}<p class="card empty">No calls match these filters.</p>{{end}}
+{{end}}

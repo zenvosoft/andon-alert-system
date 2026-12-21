@@ -1,0 +1,25 @@
+{{define "content"}}
+<div class="page-head"><h1>{{.Title}}</h1><a href="/config/types">Back</a></div>
+<div class="card narrow left">{{formerror .D.F}}
+<form method="post">{{csrf $}}<input type="hidden" name="version" value="{{.D.F.Get "version"}}">
+{{input .D.F "name" "Name on the button" "text" "required" "maxlength=40"}}
+{{input .D.F "code" "Code (sent by physical buttons)" "text" "required" "maxlength=20"}}
+{{choose .D.F "tone" "Button colour" .D.Tones "required"}}
+{{input .D.F "ack" "Acknowledge within (minutes from raising)" "number" "required" "min=1" "max=1440"}}
+{{input .D.F "resolve" "Resolve within (minutes from raising)" "number" "required" "min=1" "max=10080"}}
+<p class="hint">New targets apply to calls raised from now on.</p>
+{{checkbox .D.F "active" "In use"}}
+<button type="submit">Save</button></form></div>
+{{if .D.New}}<p class="hint">Save first, then add the escalation levels.</p>{{else}}
+<h2>Escalation levels</h2>
+{{if .D.Levels}}<div class="table-wrap"><table><thead><tr><th>After raising</th><th>If</th><th>Notify</th><th></th></tr></thead><tbody>{{range .D.Levels}}<tr>
+<td>{{.AfterMinutes}} min</td><td>{{if eq .Until "acknowledged"}}nobody has acknowledged{{else}}the call is not resolved{{end}}</td><td>{{.Notify}}</td>
+<td><form method="post" action="/config/levels/{{.ID}}/retire" data-confirm="Remove this level? Escalations already recorded stay.">{{csrf $}}<button class="ghost" type="submit">Remove</button></form></td></tr>{{end}}</tbody></table></div>
+{{else}}<p class="card empty">No levels. Calls of this type turn red when overdue but are not escalated.</p>{{end}}
+<form class="card inline" method="post" action="/config/types/{{.D.ID}}/levels">{{csrf $}}
+<div class="field"><label for="after">After minutes</label><input id="after" name="after" type="number" min="1" max="10080" required></div>
+<div class="field"><label for="until">If</label><select id="until" name="until" required>{{range .D.Until}}<option value="{{.Value}}">{{.Label}}</option>{{end}}</select></div>
+<div class="field"><label for="notify">Notify</label><input id="notify" name="notify" maxlength="100" required placeholder="Shift supervisor"></div>
+<button type="submit">Add level</button></form>
+<p class="hint">Escalation is shown on the board and recorded on the call. The system does not send messages by itself.</p>{{end}}
+{{end}}
